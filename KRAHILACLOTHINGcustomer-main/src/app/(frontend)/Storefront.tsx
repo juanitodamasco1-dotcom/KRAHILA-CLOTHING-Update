@@ -366,14 +366,15 @@ function ProductDetail({ product, addToCart, isSaved, toggleSaved }: { product: 
   const [color, setColor] = useState(colorChoices[0])
   const [quantity, setQuantity] = useState(1)
   const [image, setImage] = useState(product.image)
-  const imageChoices = colorChoices.map((item) => ({ color: item, src: productColorImages[product.id][item] }))
+  const colorImage = (item: string) => productColorImages[product.id]?.[item] ?? product.image
+  const imageChoices = colorChoices.map((item) => ({ color: item, src: colorImage(item) }))
   return <section className="product-page section">
     <div className="breadcrumbs">Home / Shop / {product.audience} / {product.category} / {product.name}</div>
     <div className="product-overview">
       <div className="gallery"><div className="gallery-main"><StoreImage src={image} alt={`${product.name} in ${color}`} /><span className="pill sale">Limited price</span></div><div className="thumbnails">{imageChoices.map((choice) => <button className={choice.src === image ? 'selected' : ''} key={choice.color} onClick={() => { setColor(choice.color); setImage(choice.src) }}><StoreImage src={choice.src} alt={`${product.name} in ${choice.color}`} /></button>)}</div></div>
       <div className="purchase-panel"><div><span className="eyebrow">{product.audience} · {product.category}</span><span className="rating">★ {product.rating} ({product.reviewCount} reviews)</span></div><h1>{product.name}</h1><p className="lead">A considered everyday layer with a clean structure, comfortable movement, and details designed to last beyond the season.</p><div className="price">{money(product.price)} <del>{money(product.price + 700)}</del><span className="pill sale">Save ₱700</span></div>
         <div className="payment-note">Pay in 3 interest-free installments with GCash.</div>
-        <fieldset><legend>Color <span>{color}</span></legend><div className="color-options">{colorChoices.map((item) => <button key={item} className={color === item ? 'selected' : ''} aria-label={`Select ${item}`} style={{ background: colorPalette[item] || '#8a8a82' }} onClick={() => { setColor(item); setImage(productColorImages[product.id][item]) }} />)}</div></fieldset>
+        <fieldset><legend>Color <span>{color}</span></legend><div className="color-options">{colorChoices.map((item) => <button key={item} className={color === item ? 'selected' : ''} aria-label={`Select ${item}`} style={{ background: colorPalette[item] || '#8a8a82' }} onClick={() => { setColor(item); setImage(colorImage(item)) }} />)}</div></fieldset>
         <fieldset><legend>Size <button onClick={() => window.alert(product.audience === 'Baby' ? 'Baby size guide: choose by age. For the best fit, check the child’s height and weight.' : 'Size guide: XS 32–34, S 34–36, M 36–38, L 38–40, XL 40–42')}>Size guide</button></legend><div className="size-options" style={{ gridTemplateColumns: `repeat(${availableSizes.length}, 1fr)` }}>{availableSizes.map((item) => <button className={size === item ? 'selected' : ''} onClick={() => setSize(item)} key={item}>{item}</button>)}</div></fieldset>
         <div className="stock">● In stock · Ready to ship in 1–2 days</div>
         <div className="buy-row"><div className="quantity"><button onClick={() => setQuantity(Math.max(1, quantity - 1))}>−</button><span>{quantity}</span><button onClick={() => setQuantity(quantity + 1)}>+</button></div><button className="button primary" onClick={() => addToCart(product, quantity)}>Add to bag · {money(product.price * quantity)}</button></div>
